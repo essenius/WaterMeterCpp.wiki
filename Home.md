@@ -19,3 +19,5 @@ The next step is to find peaks in this smoothened signal. In mathematics, to fin
 However reality is of course a bit more complex. Sometimes we get outliers in the sensor measurements, such as a sudden difference of an order of magnitude. So we need to detect those as well. Since we don't know in advance in what range the measured values are in absolute terms, we calculate the amplitude of the signal, which we approximate by taking the absolute value of difference between the signal and the smoothened signal. If that passes a certain threshold, we have an anomaly, which we deal with by ignoring it. 
 
 Another thing that could hurt us is the start-up effect. Smoothening filters need to settle in. So we don't use the first few measurements either.
+
+If you want to see how this was all translated to code, see [FlowMeter.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowMeter.cpp)
