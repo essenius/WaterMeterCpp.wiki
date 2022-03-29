@@ -20,4 +20,5 @@ However reality is of course a bit more complex. Sometimes we get outliers in th
 
 Another thing that could hurt us is the start-up effect. Smoothening filters need to settle in. So we don't use the first few measurements either.
 
-If you want to see how this was all translated to code, see [FlowMeter.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowMeter.cpp)
+## Show me the code!
+If you want to see how this math was all translated to code, see [FlowMeter.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowMeter.cpp).
