@@ -25,10 +25,15 @@ If you want to see how this math was all translated to code, see [FlowMeter.cpp]
 
 ## About the rest of the code
 If you have looked at the code, you might have seen it has become quite substantial. That's because of a number of requirements I had:
-1. I wanted to make the device an MQTT client using the [Homie convention](https://homieiot.github.io/), which my home automation system understands natively. This in turn implies we need a carrier for the MQTT messages. I chose Wifi. This might be a bit more power hungry, but the meter is in the meter cupboard anyway and there are enough power outlets there so that was not a concern for me.
+1. Make the device an MQTT client using the [Homie convention](https://homieiot.github.io/), which my home automation system understands natively. 
+1. This in turn implies we need a carrier for the MQTT messages. I chose Wifi. This might be a bit more power hungry, but the meter is in the meter cupboard anyway and there are enough power outlets there so that was not a concern for me.
+1. All HTTP communication uses at least TLS 1.2 - no unencrypted data.
 1. I'm a fan of Test Driven Development, and I was using this project to figure out whether it was possible to do TDD with ESP programming, while still using the Arduino IDE for the interaction with the actual device. 
-1. I saw that measurements weren't always precise because of communication impact - WiFi and serial communication can impact timing of the measurements and I wanted to minimize that impact
-1. I wanted to be able to upgrade the firmware of the device without having to unplug it.
-1. I wanted to avoid the hardcoding of secrets and configuration
+1. Minimize the impact of communication services (WiFi, Serial) on the timing of measurements.
+1. Allow upgrading the firmware of the device without having to unplug it using [OTA](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/ota.html).
+1. Avoid the hardcoding of secrets and configuration data, so I could use multiple devices (call it "test" and "production") using the same binaries.
+1. Provide logging over the Serial, so troubleshooting becomes easier.
+1. Show important states/events (e.g. connected to WiFi, water running, error condition, upgrading firmware) via LEDs. There should also be a regularly flashing signal to make obvious that the device has not frozen.
+1. Monitor its own stack and heap consumption and trigger a warning if a value becomes critical.
 
 In essence, what it has become is a quite generic sensor management system that should be not that hard to morph into managing another type of sensor.
