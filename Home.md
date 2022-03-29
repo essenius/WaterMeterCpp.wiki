@@ -1,9 +1,21 @@
-Welcome to the WaterMeterCpp wiki!
+# Welcome to the WaterMeterCpp wiki!
 
-```mermaid
-  graph TD;
-    A-->B;
-    A-->C;
-    B-->D;
-    C-->D;
-```
+## How it began
+
+At home I have an Elster/Honeywell V200 water meter. This is an analog meter. I thought it might be a nice hobby project to see if I could create a digital interface for it, and feed that into my home automation system to be able to more closely monitor water consumption. 
+
+When the water is running, you can see a red dial spin. That dial has what seems like a magnet in it, I figured that I might be able to use the changes in the magnetic field that it generates to detect that the dial is spinning and with that detect that water is running. So I took a QMC5883L compass sensor, connected it to an ESP32, attached the sensor on top of the meter with some sellotape, and started experimenting.
+
+I found out that indeed you can see changes in the magnetic field with running water. The signal was noisy, but the pattern was clear - at least with a high enough sample rate. I got quite good results at 100 Hz, which is a rate the sensor can still comfortably handle.
+
+## The detection algorithm
+
+As said the signal was quite noisy. That was also to be expected, since the water meter is in the meter cupboard which also contains a heat exchanger, a water pump and some other equipment. For noise reduction I used a low pass filter on the measured value, which gives a smoothening effect. Low pass filters are cheap to calculate, don't require you to keep previous values, and have the same effect as averaging.
+
+The next step is to find peaks in this smoothened signal. In mathematics, to find peaks in a function you take the derivative and find zeroes there. When the derivative moves from a positive value to a negative value we have found a peak. An approximation for a derivative is a high pass filter, but that can become quite noisy again. So we apply another low pass filter to that derivative to smoothen it, and we use a threshold of a bit less than 0 (as an extra safety net against noise). With that, we have high confidence that when we see a drop below that value we have just passed a peak in the signal. Then in theory all we need to do is count those peaks, and determine the number of peaks per liter of water. 
+
+## Detecting outliers
+
+However reality is of course a bit more complex. Sometimes we get outliers in the sensor measurements, such as a sudden difference of an order of magnitude. So we need to detect those as well. Since we don't know in advance in what range the measured values are in absolute terms, we calculate the amplitude of the signal, which we approximate by taking the absolute value of difference between the signal and the smoothened signal. If that passes a certain threshold, we have an anomaly, which we deal with by ignoring it. 
+
+Another thing that could hurt us is the start-up effect. Smoothening filters need to settle in. So we don't use the first few measurements either.
