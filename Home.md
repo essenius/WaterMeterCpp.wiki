@@ -4,7 +4,7 @@
 
 At home I have an Elster/Honeywell V200 water meter. This is an analog meter. I thought it might be a nice hobby project to see if I could create a digital interface for it, and feed that into my home automation system to be able to more closely monitor water consumption. 
 
-When the water is running, you can see a red dial spin. That dial has what seems like a magnet in it, I figured that I might be able to use the changes in the magnetic field that it generates to detect that the dial is spinning and with that detect that water is running. So I took a [QMC5883L compass sensor](https://github.com/e-Gizmo/QMC5883L-GY-271-Compass-module/blob/master/QMC5883L%20Datasheet%201.0%20.pdf), connected it to an ESP32, attached the sensor on top of the meter with some sellotape, and started experimenting.
+When the water is running, you can see a red dial spin. That dial has what seems like a magnet in it, I figured that I might be able to use the changes in the magnetic field that it generates to detect that the dial is spinning and with that detect that water is running. So I took a [QMC5883L compass sensor](https://github.com/e-Gizmo/QMC5883L-GY-271-Compass-module/blob/master/QMC5883L%20Datasheet%201.0%20.pdf), connected it to an ESP32 board (I'm using a SparkFun Thing, but any other should do), attached the sensor on top of the meter with some sellotape, and started experimenting.
 
 I found out that indeed you can see changes in the magnetic field with running water. The signal was noisy, but the pattern was clear - at least with a high enough sample rate. I got quite good results at 100 Hz, which is a rate the sensor can still comfortably handle.
 
