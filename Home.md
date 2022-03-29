@@ -26,7 +26,7 @@ If you want to see how this math was all translated to code, see [FlowMeter.cpp]
 ## About the rest of the code
 If you have looked at the code, you might have seen it has become quite substantial. That's because of a number of requirements I had:
 1. Make the device an MQTT client using the [Homie convention](https://homieiot.github.io/), which my home automation system understands natively. 
-1. This in turn implies we need a carrier for the MQTT messages. I chose Wifi. This might be a bit more power hungry, but the meter is in the meter cupboard anyway and there are enough power outlets there so that was not a concern for me.
+1. This in turn implies we need a carrier for the MQTT messages. I chose Wifi - natively supported in ESP32, simple to connect to my existing MQTT broker. I don't have the need to optimize power consumption as the device runs off the mains.
 1. All HTTP communication uses at least TLS 1.2 - no unencrypted data in the ether.
 1. Minimize the impact of communication services (WiFi, Serial) on the timing of measurements.
 1. Allow upgrading the firmware of the device without having to unplug it using [OTA](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/ota.html).
@@ -34,6 +34,7 @@ If you have looked at the code, you might have seen it has become quite substant
 1. Provide logging over the Serial, so troubleshooting becomes easier.
 1. Show important states/events (e.g. connected to WiFi, water running, error condition, upgrading firmware) via LEDs. There should also be a regularly flashing signal to make obvious that the device has not frozen.
 1. Monitor its own stack and heap consumption and trigger a warning if a value becomes critical.
+1. The QMC5883L is not entirely stable and sometimes stops responding. The device needs to be able to detect that and resolve it without having to reboot the entire device.
 1. I'm a fan of Test Driven Development, and I was using this project to figure out whether it was possible to do TDD with ESP programming, while still using the Arduino IDE for the interaction with the actual device. 
 
 In essence, what it has become is a quite generic sensor management system that should be not that hard to morph into managing another type of sensor.
