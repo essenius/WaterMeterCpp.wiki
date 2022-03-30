@@ -1,0 +1,26 @@
+@startuml Connector State Machine
+[*] -d-> Init
+Init -r-> WifiConnecting
+WifiConnecting-r->WifiConnected
+WifiConnected-->Disconnected
+WifiConnected-r->RequestTime
+RequestTime-r->SettingTime
+RequestTime-->CheckFirmware
+SettingTime-->CheckFirmware
+CheckFirmware->[*]
+CheckFirmware-->WifiReady
+WifiReady-->MqttConnecting
+MqttConnecting-->WatingForMqttReconnect
+MqttConnecting-->MqttConnected
+WatingForMqttReconnect-->WifiReady
+MqttConnected-r->MqttReady
+MqttReady-->Disconnected
+MqttReady-->WifiReady
+Disconnected-->WifiConnecting
+MqttConnected-->WifiReady
+SettingTime-->Disconnected
+WifiConnected-->Init
+WifiConnecting-->Init
+WifiConnecting-->Disconnected
+WifiReady-->Disconnected
+@enduml
