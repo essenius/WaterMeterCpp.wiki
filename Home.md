@@ -44,12 +44,12 @@ If you want to see how this math was all translated to code, see [FlowMeter.cpp]
 ## About the rest of the code
 If you have looked at the [code](https://github.com/essenius/WaterMeterCpp), you might have seen it has become quite substantial. That's because of a number of requirements I had:
 1. Make the device an MQTT client using the [Homie convention](https://homieiot.github.io/), which my home automation system understands natively. 
-1. This in turn implies we need a carrier for the MQTT messages. I chose Wifi - natively supported in ESP32, simple to connect to my existing MQTT broker. I don't have the need to optimize power consumption as the device runs off the mains.
+1. This in turn implies we need a carrier for the MQTT messages. I chose Wifi - natively supported in ESP32, simple to connect to my existing MQTT broker. I don't have the need to optimize power consumption as the device runs off the mains (or actually connected to a Raspberry PI which is connected to the mains).
 1. All HTTP communication uses at least TLS 1.2 - no unencrypted data in the ether.
-1. Minimize the impact of communication services (WiFi, Serial) on the timing of measurements.
+1. Minimize the impact of communication services (WiFi, Serial) on the timing of measurements. This means making good use of the two processors that the ESP32 has, which in turn comes with the need for reliable inter-process communication (queues).
 1. Allow upgrading the firmware of the device without having to unplug it using [OTA](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/ota.html).
 1. Avoid the hardcoding of secrets and configuration data, so I could use multiple devices (call it "test" and "production") using the same binaries.
-1. Provide logging over the Serial, so troubleshooting becomes easier.
+1. Provide logging over the serial port, so troubleshooting becomes easier.
 1. Show important states/events (e.g. connected to WiFi, water running, error condition, upgrading firmware) on the device itself. I started out with LEDs, but later switched to an 128x32 OLED display.
 1. Monitor its own stack and heap consumption and trigger a warning if a value becomes critical.
 1. The sensor is not entirely stable and sometimes stops responding. The device needs to be able to detect that and resolve it without having to reboot the entire device.
