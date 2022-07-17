@@ -8,7 +8,7 @@ When the water is running, you can see a red dial spin. That dial has what seems
 
 I found out that indeed you can see changes in the magnetic field with running water. The signal was noisy, but the circular pattern was clear - at least with a high enough sample rate. I got quite good results at 100 Hz, which is a rate the sensor can still comfortably handle. I decided to take the XY plane, which gave the clearest signal.
 
-The HMC5883L sensor has several ranges, from 1.3 Gauss to 8.1 Gauss. I empirically determined that the 4.7 Gauss range gives the best result: the value is precise enough, and it is not saturating (i.e. delivering a value of -4096).
+The HMC5883L sensor has several ranges, from 1.3 Gauss to 8.1 Gauss. I empirically determined that the 4.7 Gauss range gives a decent result: the value is precise enough, and it is not saturating (i.e. delivering a value of -4096).
 
 ## The detection algorithm
 
