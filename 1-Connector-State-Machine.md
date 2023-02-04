@@ -18,8 +18,8 @@ title: Connector State Machine
     WifiConnected-->Disconnected
     Disconnected-->WifiConnecting
     RequestTime-->SettingTime
-    RequestTime-->CheckFirmware
     SettingTime-->CheckFirmware
+    RequestTime-->CheckFirmware
     SettingTime-->Disconnected
     CheckFirmware-->WifiReady
     CheckFirmware-->[*]
