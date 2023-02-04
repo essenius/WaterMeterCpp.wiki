@@ -7,14 +7,14 @@ I like separations of concerns, so I don't get logic that handles the sensor rea
 ---
 title: Connector State Machine
 ---
-  stateDiagram-v2
+    stateDiagram-v2
+    direction TB
     [*]-->Init
     Init-->WifiConnecting
     WifiConnecting-->Init
     WifiConnecting-->WifiConnected
     WifiConnecting-->Disconnected
     WifiConnected-->Init
-direction LR
     WifiConnected-->RequestTime
     WifiConnected-->Disconnected
     Disconnected-->WifiConnecting
