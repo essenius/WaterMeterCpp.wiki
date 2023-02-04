@@ -28,8 +28,8 @@ title: Connector State Machine
     MqttConnecting-->MqttConnected
     MqttConnecting-->WatingForMqttReconnect
     WatingForMqttReconnect-->WifiReady
-    MqttConnected-->MqttReady
     MqttConnected-->WifiReady
+    MqttConnected-->MqttReady
     MqttReady-->Disconnected
     MqttReady-->WifiReady
 ```
