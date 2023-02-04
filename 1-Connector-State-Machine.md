@@ -8,6 +8,7 @@ I like separations of concerns, so I don't get logic that handles the sensor rea
 title: Connector State Machine
 ---
   stateDiagram-v2
+    direction LR
     [*]-->Init
     Init-->WifiConnecting
     WifiConnecting-->Init
