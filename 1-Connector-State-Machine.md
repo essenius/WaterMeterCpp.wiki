@@ -4,35 +4,34 @@ Wifi connections can be flaky, especially if you have a sensor in a space with a
 
 I like separations of concerns, so I don't get logic that handles the sensor readings mixed with logic that handles the connection. Since ESP32s have nice multitasking features, I decided to create a task to take care of keeping the connection up and running. A good way of doing that is using a state machine.
 ```mermaid
-  stateDiagram-v2 TD;
-    [*]-->Init;
-    Init-->WifiConnecting;
-    WifiConnecting-->Init;
-    WifiConnecting-->WifiConnected;
-    WifiConnecting-->Disconnected;
-    WifiConnected-->Init;
-    WifiConnected-->RequestTime;
-    WifiConnected-->Disconnected;
-    Disconnected-->WifiConnecting;
-    RequestTime-->SettingTime;
-    RequestTime-->CheckFirmware;
-    SettingTime-->CheckFirmware;
-    SettingTime-->Disconnected;
-    CheckFirmware-->WifiReady;
-    CheckFirmware-->[*];
-    WifiReady-->MqttConnecting;
-    WifiReady-->Disconnected;
-    MqttConnecting-->MqttConnected;
-    MqttConnecting-->WatingForMqttReconnect;
-    WatingForMqttReconnect-->WifiReady;
-    MqttConnected-->MqttReady;
-    MqttConnected-->WifiReady;
-    MqttReady-->Disconnected;
-    MqttReady-->WifiReady;
-
-    E-->G;
-    A-->H;
-    G-->H;
+---
+title: Connector State Machine
+---
+  stateDiagram-v2
+    [*]-->Init
+    Init-->WifiConnecting
+    WifiConnecting-->Init
+    WifiConnecting-->WifiConnected
+    WifiConnecting-->Disconnected
+    WifiConnected-->Init
+    WifiConnected-->RequestTime
+    WifiConnected-->Disconnected
+    Disconnected-->WifiConnecting
+    RequestTime-->SettingTime
+    RequestTime-->CheckFirmware
+    SettingTime-->CheckFirmware
+    SettingTime-->Disconnected
+    CheckFirmware-->WifiReady
+    CheckFirmware-->[*]
+    WifiReady-->MqttConnecting
+    WifiReady-->Disconnected
+    MqttConnecting-->MqttConnected
+    MqttConnecting-->WatingForMqttReconnect
+    WatingForMqttReconnect-->WifiReady
+    MqttConnected-->MqttReady
+    MqttConnected-->WifiReady
+    MqttReady-->Disconnected
+    MqttReady-->WifiReady
 ```
 
 ![Connector State Machine](https://www.plantuml.com/plantuml/png/VL9D2y8m3BttL_Giv2yKOI9uy3853-AXRD4LNSUwYFZlRPmVpJQzbEIzl3OlpRmZ6-XQNtJMU8y5DK5lo1BgjIqgvr7jPmSD9HYzyeuK7nf2J7Vkw5uQvqzAfboH85WgaG6OXUkA7sJKvjXUiQEjgr4bCLCR97vXH879AYpEInVgcmseaheH9p8mqU80whlFqPPtzOaYkcw94jCoPPNbODa4Pd9yEHpN9G3RdrI99eI0nz2NlgbtVsAgAV6zAIq1yKi3Hn-wrybv_la-CCzD6Ip4BtHqqQILEVeoBka3 "Connector State Machine")
