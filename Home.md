@@ -46,7 +46,7 @@ I've found out empirically that every liter of water generates 16.43 pulses. I l
 
 ## Show me the code!
 
-If you want to see the flow detection mechanism, see [FlowDetector.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowDetector.cpp)
+If you want to see the flow detection mechanism, see [FlowDetector.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeter/FlowDetector.cpp)
 
 ## Other requirements
 
