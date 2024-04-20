@@ -28,30 +28,35 @@ When you have the parameters of the ellipse, getting a pulse becomes quite easy:
 ## Responding to change
 Since the signal isn't entirely stable (there is a lower frequency sinusoid signal), the parameters of consecutive ellipses change somewhat - slightly different centers and radiuses. Therefore we need to keep regularly fitting the ellipse. Since this is quite compute intensive, we don't want to do that too often. It was empirically determined that the ellipses have a circumference of between 60 and 80. With an HMC5883L on the 4.7 Gauss range, the noise per dimension is 4 units, which makes the noise distance 5.66 (sqrt(2*4^2). Since we do a moving average over 4 samples, that noise gets reduced with a factor sqrt(4) = 2, i.e. 2.82. That means we need ~24 (~70/2.12) samples to cover a full ellipse. We take a bit of margin and go for 32, so we would still have a full fit with a circumference of 90. This means we will do a fit after every 32 relevant samples.
 
-While this works quite well, there is still a remaining issue. While anomalous points are eliminated, with a series of consecutive anomalies a few might happen to be on the ellipse, and are not discarded. If that then results in traversing across the quadrants, it might cause a pulse count. For example, this happened once when taking a picture of the setup, which apparently also uses electromagnetic radiation. A photo takes quite a long time, so this might even cause a new fitting with the anomalous measurements. How to deal with that is still to be determined. 
+While this works quite well, there is still a remaining issue. While anomalous points are eliminated, with a series of consecutive anomalies a few might happen to be on the ellipse, and are not discarded. If that then results in traversing across the quadrants, it might cause a pulse count. For example, this happened once when taking a picture of the setup, which apparently also emits electromagnetic radiation. Taking a photo takes much longer than the sample time, so this might even cause a new fitting with the anomalous measurements. How to deal with that is still to be determined. 
 
 ## Starting up
+
 One last challenge is the first cycle. We don't have a fitted ellipse then yet, so we don't know the center, but we still need to determine pulses during that time. What we can do instead is approximate the tangential angle of the ellipse by calculating the angle between the previous sample and the current sample. That follows a similar pattern as the angle from the center, with about PI/4 (90 degrees) difference. So the reference point for that becomes moving from the 3rd to the 2nd quadrant. 
 
 ## Detecting outliers
+
 Sometimes we get outliers in the sensor measurements, such as a sudden difference of an order of magnitude. This can have external causes, like someone touching the sensor. If we know the parameters of the ellipse, we can also determine the distance of the sample from the latest fitted ellipse. If that distance is more than the noise distance, we have an anomaly that we should ignore. We determine the distance by projecting the point from the center of the ellipse onto the ellipse, and determining the difference between the original sample and its projection. That isn't entirely accurate, but since the radiuses aren't that much different it is still a reasonable approximation.
 
 For the first cycle, detecting anomalies is much more difficult, so we accept the (remote) risk that the first cycle contains an anomaly.
 
 ## Accuracy
+
 I've found out empirically that every liter of water generates 16.43 pulses. I let the sensor run a couple of days, and it was never off more than 1.5 liter with the analog meter, and several times spot on. That with a usage of 1500 liter in that period gives an accuracy of about 0.1%.
 
 ## Show me the code!
+
 If you want to see the flow detection mechanism, see [FlowDetector.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowDetector.cpp)
 
-## About the rest of the code
+## Other requirements
+
 If you have looked at the [code](https://github.com/essenius/WaterMeterCpp), you might have seen it has become quite substantial. That's because of a number of requirements I had:
 1. Make the device an MQTT client using the [Homie convention](https://homieiot.github.io/), which my home automation system understands natively. 
 1. This in turn implies we need a carrier for the MQTT messages. I chose Wi-Fi - natively supported in ESP32, simple to connect to my existing MQTT broker. I don't have the need to optimize power consumption as the device runs off the mains (or actually connected to a Raspberry PI which is connected to the mains).
 1. All HTTP communication uses at least TLS 1.2 - no unencrypted data in the ether.
 1. Minimize the impact of communication services (Wi-Fi, Serial) on the timing of measurements. This means making good use of the two processors that the ESP32 has, which in turn comes with the need for reliable inter-process communication (queues).
 1. Allow upgrading the firmware of the device without having to unplug it using [OTA](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/ota.html).
-1. Avoid the hardcoding of secrets and configuration data, so I could use multiple devices (call it "test" and "production") using the same binaries.
+1. Avoid the hardcoding of secrets and configuration data, so I could use multiple devices (call it "test" and "production") using the same binaries (and of course to prevent sharing secrets).
 1. Provide logging over the serial port, so troubleshooting becomes easier.
 1. Show important states/events (e.g. connected to Wi-Fi, water running, error condition, upgrading firmware) on the device itself. I started out with LEDs, but later switched to an 128x32 OLED display.
 1. Monitor its own stack and heap consumption and trigger a warning if a value becomes critical.
