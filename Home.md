@@ -21,12 +21,14 @@ Another issue was that water isn't always running at the same speed - if you tak
 
 Then I came across an [article that described how to fit ellipses to data points](https://autotrace.sourceforge.net/WSCG98.pdf). I figured that if it was possible to determine the parameters of the ellipse, I could detect pulses much easier, but also have a much more accurate way to eliminate anomalies. And the issue of slow water usage could be resolved by applying a threshold on the difference between a used sample and the next sample to be used: if that difference is larger than the noise threshold, you can be quite sure the point is relevant, and furthermore this more or less normalizes the number of samples per cycle: the upper bound is the circumference of the ellipse divided by the noise distance. This is useful because a good fit requires a set of points that cover more than about 60% of the circumference.
 
-I found [an existing C++ implementation](https://github.com/mericdurukan/ellipse-fitting) that uses the [Eigen3 library](https://eigen.tuxfamily.org/index.php?title=Main_Page) to do the necessary mathematics. There is an [Eigen 3 port for Arduino](https://github.com/hideakitai/ArduinoEigen) and with some tweaks I could make the code work. However, I ran into memory issues with that, so I decided to build my own [matrix library][https://github.com/essenius/Matrix] to use in the fitting. I also extracted an (Ellipse Fit)[https://github.com/essenius/EllipseFit] library, which does as little as possible in the fitting process and uses as little memory as possible to 1) make sure the code is fast enough and 2) not run out of memory on the small ESP32. 
+I found [an existing C++ implementation](https://github.com/mericdurukan/ellipse-fitting) that uses the [Eigen3 library](https://eigen.tuxfamily.org/index.php?title=Main_Page) to do the necessary mathematics. There is an [Eigen 3 port for Arduino](https://github.com/hideakitai/ArduinoEigen) and with some tweaks I could make the code work. However, I ran into memory issues with that, so I decided to build my own [matrix library](https://github.com/essenius/Matrix) to use in the fitting. I also rewrote the ellipse fitting code into an [Ellipse Fit](https://github.com/essenius/EllipseFit) library, which does as little as possible in the fitting process and uses as little memory as possible to 1) make sure the code is fast enough and 2) not run out of memory on the small ESP32. Both of these can be built as Arduino libraries.
 
 When you have the parameters of the ellipse, getting a pulse becomes quite easy: take a reference angle from the center of the ellipse to the sample, and count a pulse if the sample passes that angle. For the angle we take the [ATAN2 function](https://en.wikipedia.org/wiki/Atan2), which delivers a value between -PI and PI. I arbitrarily chose -PI/2 as the reference point, i.e. moving from the 4th quadrant into the 3rd quadrant (lowest Y value). To deal with remaining jitter, we only start searching for the reference point once we have passed the top (highest Y value). 
 
 ## Responding to change
 Since the signal isn't entirely stable (there is a lower frequency sinusoid signal), the parameters of consecutive ellipses change somewhat - slightly different centers and radiuses. Therefore we need to keep regularly fitting the ellipse. Since this is quite compute intensive, we don't want to do that too often. It was empirically determined that the ellipses have a circumference of between 60 and 80. With an HMC5883L on the 4.7 Gauss range, the noise per dimension is 4 units, which makes the noise distance 5.66 (sqrt(2*4^2). Since we do a moving average over 4 samples, that noise gets reduced with a factor sqrt(4) = 2, i.e. 2.82. That means we need ~24 (~70/2.12) samples to cover a full ellipse. We take a bit of margin and go for 32, so we would still have a full fit with a circumference of 90. This means we will do a fit after every 32 relevant samples.
+
+While this works quite well, there is still a remaining issue. While anomalous points are eliminated, with a series of consecutive anomalies a few might happen to be on the ellipse, and are not discarded. If that then results in traversing across the quadrants, it might cause a pulse count. For example, this happened once when taking a picture of the setup, which apparently also uses electromagnetic radiation. A photo takes quite a long time, so this might even cause a new fitting with the anomalous measurements. How to deal with that is still to be determined. 
 
 ## Starting up
 One last challenge is the first cycle. We don't have a fitted ellipse then yet, so we don't know the center, but we still need to determine pulses during that time. What we can do instead is approximate the tangential angle of the ellipse by calculating the angle between the previous sample and the current sample. That follows a similar pattern as the angle from the center, with about PI/4 (90 degrees) difference. So the reference point for that becomes moving from the 3rd to the 2nd quadrant. 
@@ -36,12 +38,11 @@ Sometimes we get outliers in the sensor measurements, such as a sudden differenc
 
 For the first cycle, detecting anomalies is much more difficult, so we accept the (remote) risk that the first cycle contains an anomaly.
 
+## Accuracy
+I've found out empirically that every liter of water generates 16.43 pulses. I let the sensor run a couple of days, and it was never off more than 1.5 liter with the analog meter, and several times spot on. That with a usage of 1500 liter in that period gives an accuracy of about 0.1%.
+
 ## Show me the code!
-If you want to see how this math was all translated to code, see 
-- [FlowDetector.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowDetector.cpp): pulse and outlier detection
-- [EllipseFit.cpp](https://github.com/essenius/EllipseFit/blob/main/src/EllipseFit.cpp): fitting an ellipse from samples
-- [QuadraticEllipse.cpp](https://github.com/essenius/EllipseFit/blob/main/src/QuadraticEllipse.cpp): the math needed to convert an ellipse specified as a quadratic equation into its properties: center, radiuses, angle of the main radius.
-- [CartesianEllipse.cpp](https://github.com/essenius/EllipseFit/blob/main/src/CartesianEllipse.cpp): the math needed to calculate distance, circumference, projection and parametric representations of an ellipse based on center, radiuses and angle.
+If you want to see the flow detection mechanism, see [FlowDetector.cpp](https://github.com/essenius/WaterMeterCpp/blob/master/WaterMeterCpp/FlowDetector.cpp)
 
 ## About the rest of the code
 If you have looked at the [code](https://github.com/essenius/WaterMeterCpp), you might have seen it has become quite substantial. That's because of a number of requirements I had:
@@ -55,6 +56,14 @@ If you have looked at the [code](https://github.com/essenius/WaterMeterCpp), you
 1. Show important states/events (e.g. connected to Wi-Fi, water running, error condition, upgrading firmware) on the device itself. I started out with LEDs, but later switched to an 128x32 OLED display.
 1. Monitor its own stack and heap consumption and trigger a warning if a value becomes critical.
 1. The sensor is not entirely stable and sometimes stops responding. The device needs to be able to detect that and resolve it without having to reboot the entire device.
-1. I'm a fan of Test Driven Development, and I was using this project to figure out whether it was possible to do TDD with ESP programming, while still using the Arduino IDE for the interaction with the actual device. 
+1. I'm a fan of Test Driven Development (TDD), and I was using this project to figure out whether it was possible to do TDD with ESP programming, while still using the Arduino IDE for the interaction with the actual device. 
+
+## Build architecture
+
+As said, I wanted to apply TDD and that's not very convenient when done directly on an ESP32. So I decided to do unit testing in Visual Studio using Google Test. To make that work, I made a [mock implementation of the ESP32 libraries that I needed](https://github.com/essenius/esp32-mock). I also created separate libraries for matrix manipulations and ellipse fitting. And to be able to use the libraries easily in the Visual Studio project, I made them available via [my own VCPKG registry](https://github.com/essenius/vcpkg). With this, I can fully unit test the application in Visual Studio, and then the only thing I need to do to deploy to the ESP32 is copy over the source files into the Arduino IDE project location, renaming `WaterMeter.cpp` to `WaterMeter.ino`, building the project in the Arduino IDE, exporting the binary to my OTA store, and rebooting the ESP32 to make it grab the new binary.
+
+## Application architecture
+
+_tbd_
 
 In essence, what it has become is a quite generic sensor management system that should be not that hard to morph into managing another type of sensor.
