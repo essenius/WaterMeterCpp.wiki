@@ -12,7 +12,7 @@ The HMC5883L sensor has several ranges, from 1.3 Gauss to 8.1 Gauss. I empirical
 ## Reducing the noise
 The noise in the signal was to be expected, since the water meter is in the meter cupboard which also contains a heat exchanger, a water pump and some other equipment, and of course the sensor itself also has some noise sensitivity. 
 
-The largest source of noise appeared to be electrical devices. To reduce the noise of that significantly, I used a sampling rate of 100 Hz and a moving average over 4 samples. Since the mains frequency is 50 Hz, that filter cancels out a lot of the AC noise, and a very clear (although still somewhat noisy) elliptical pattern appeared when water was running.
+The largest source of noise appeared to be electrical devices, particularly the water pump. To reduce the noise of that significantly, I used a sampling rate of 100 Hz and a moving average over 4 samples. Since the mains frequency is 50 Hz, that filter cancels out a lot of the AC noise, and a very clear (although still somewhat noisy) elliptical pattern appeared when water was running.
 
 ## Detecting flow
 The next challenge is how to follow that pattern without getting caught in the remaining noise. First I tried a combination of [low pass](https://en.wikipedia.org/wiki/Low-pass_filter) and [high pass](https://en.wikipedia.org/wiki/High-pass_filter) filters and then looking for extreme values in the X and Y plane. That gave quite decent results, but was not always able to deal with anomalies, like someone touching the water meter or even making a picture.
