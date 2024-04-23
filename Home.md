@@ -42,7 +42,7 @@ For the first cycle, detecting anomalies is much more difficult, so we accept th
 
 ## Accuracy
 
-I've found out empirically that every liter of water generates 16.43 pulses. I let the sensor run a couple of days, and it was never off more than 1.5 liter with the analog meter, and several times spot on. That with a usage of 1500 liter in that period gives an accuracy of about 0.1%.
+I've found out empirically that every liter of water generates 16.43 pulses. I let the sensor run a couple of days, and it was never off more than 1.5 liter with the analog meter, and several times spot on. That with a usage of 1500 liters in that period gives an error of less than 0.1%.
 
 ## Show me the code!
 
